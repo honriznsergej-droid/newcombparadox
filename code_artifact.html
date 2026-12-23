@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Парадокс Ньюкома — Мысленный эксперимент и теория решений</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        accent: {
+                            blue: '#38bdf8',
+                            amber: '#fbbf24',
+                            emerald: '#34d399'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0b1120;
+            color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #38bdf8 0%, #fbbf24 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .box-glow-blue {
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.18), inset 0 0 20px rgba(56, 189, 248, 0.08);
+        }
+
+        .box-glow-amber {
+            box-shadow: 0 0 30px rgba(251, 191, 36, 0.2), inset 0 0 20px rgba(251, 191, 36, 0.08);
+        }
+
+        .progress-bar-fill {
+            transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+    <!-- Декоративный фон -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-40 left-1/4 w-[500px] h-[500px] bg-sky-500/10 rounded-full blur-[120px]"></div>
+        <div class="absolute top-1/3 -right-40 w-[500px] h-[500px] bg-amber-500/10 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-0 left-1/3 w-[400px] h-[400px] bg-emerald-500/5 rounded-full blur-[100px]"></div>
+    </div>
+
+    <!-- Шапка сайта -->
+    <header class="sticky top-0 z-40 glass-panel border-x-0 border-t-0">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
+                </div>
+                <span class="font-bold text-white tracking-tight text-base">Парадокс Ньюкома</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+                <a href="#conditions" class="hover:text-white transition-colors">Условия</a>
+                <a href="#experiment" class="hover:text-white transition-colors">Эксперимент</a>
+                <a href="#logics" class="hover:text-white transition-colors">Две логики</a>
+                <a href="#matrix" class="hover:text-white transition-colors">Таблица исходов</a>
+            </nav>
+
+            <a href="#experiment" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition-all shadow-lg shadow-sky-500/20">
+                Сделать выбор
+            </a>
+        </div>
+    </header>
+
+    <main class="flex-1">
+
+        <!-- HERO-СЕКЦИЯ -->
+        <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-16 pb-14 md:pt-24 md:pb-20 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700 text-sky-300 text-xs font-semibold mb-6">
+                <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                Мысленный эксперимент • Теория решений • Философия
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-white leading-[1.1] max-w-3xl mx-auto">
+                Можно ли изменить то, что <span class="gradient-text">уже предсказано</span>?
+            </h1>
+
+            <p class="mt-6 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                Сформулированный физиком Уильямом Ньюкомом в 1960 году, этот парадокс сталкивает две безупречные на первый взгляд стратегии — и уже более полувека разделяет математиков и философов мира.
+            </p>
+
+            <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="#experiment" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-sm sm:text-base shadow-xl shadow-sky-500/25 transition-all">
+                    Пройти эксперимент
+                </a>
+                <a href="#logics" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl glass-panel hover:bg-slate-800/80 text-slate-200 font-semibold text-sm sm:text-base transition-all">
+                    Разобраться в логике
+                </a>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ 1: УСЛОВИЯ ЗАДАЧИ -->
+        <section id="conditions" class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+            <div class="glass-panel rounded-3xl p-6 sm:p-10 border-slate-700/60">
+                <div class="flex flex-col md:flex-row gap-8 items-start md:items-center">
+                    <div class="flex-1 space-y-4">
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Условия задачи</h2>
+                        <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                            Предсказатель ставит перед игроком две коробки — <b class="text-white">открытую</b> и <b class="text-white">закрытую</b>. В открытой коробке находится тысяча долларов, в закрытой — либо миллион долларов, либо ничего. Игрок может взять себе или только закрытую коробку, или обе коробки вместе. Содержимое коробки зависит от предсказателя:
+                        </p>
+                        <div class="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-4 text-sm text-amber-200 leading-relaxed">
+                            <span class="font-bold text-amber-300">Важно:</span> Предсказание уже сделано! Оракул уже предсказал, что если вы выберете обе коробки, то закрытая коробка будет пустой, а если выберете закрытую коробку, то коробка будет содержать миллион долларов.
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 w-full md:w-[320px] shrink-0">
+                        <div class="rounded-2xl p-5 bg-slate-900/90 border border-sky-500/40 box-glow-blue flex flex-col items-center text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400 mb-2">Открытая</span>
+                            <div class="text-4xl mb-2">💵</div>
+                            <div class="text-xl font-extrabold text-emerald-400">$1,000</div>
+                            <span class="text-[11px] text-slate-400 mt-1">Видна сразу</span>
+                        </div>
+                        <div class="rounded-2xl p-5 bg-slate-900/90 border border-amber-500/40 box-glow-amber flex flex-col items-center text-center">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-2">Закрытая</span>
+                            <div class="text-4xl mb-2">🔒</div>
+                            <div class="text-xl font-extrabold text-amber-300">$0 / $1M</div>
+                            <span class="text-[11px] text-slate-400 mt-1">Выбор в прошлом</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ 2: ИНТЕРАКТИВНЫЙ ЭКСПЕРИМЕНТ -->
+        <section id="experiment" class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+            <div class="text-center max-w-2xl mx-auto mb-8">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Интерактивный эксперимент</h2>
+                <p class="text-sm sm:text-base text-slate-400 mt-2">
+                    Сделайте выбор — ограничений на количество попыток нет, вы можете проверить оба сценария.
+                </p>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-6 sm:p-10 max-w-3xl mx-auto border-slate-700/70">
+                <!-- Состояние выбора -->
+                <div id="exp-choice-view" class="space-y-6">
+                    <!-- Иллюстрация коробок -->
+                    <div class="rounded-2xl overflow-hidden border border-slate-700/70 shadow-2xl bg-slate-950/60">
+                        <img
+                            src="https://drive.google.com/thumbnail?id=1NRwERig5b-_ZBhNEbJBjWaH-_LptH2Ds&sz=w1200"
+                            alt="Парадокс Ньюкома: прозрачная Коробка А ($1,000) и закрытая деревянная Коробка Б ($1,000,000 или $0)"
+                            class="w-full h-auto object-cover"
+                            onerror="this.onerror=null;this.src='https://placehold.co/1200x675/0f172a/fbbf24?text=Коробка+А+($1,000)+vs+Коробка+Б+($1,000,000+или+$0)';"
+                        >
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <button id="btn-choose-one" class="group text-left p-6 rounded-2xl bg-slate-900/80 hover:bg-amber-500/10 border border-amber-500/40 hover:border-amber-400 transition-all cursor-pointer flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">
+                                    <span>🔒</span> Стратегия одного выбора
+                                </div>
+                                <h3 class="text-lg font-bold text-white group-hover:text-amber-300 transition-colors">
+                                    Взять только закрытую коробку
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                    Вы отказываетесь от гарантированной тысячи долларов в открытой коробке.
+                                </p>
+                            </div>
+                            <span class="text-sm font-bold text-amber-400 group-hover:translate-x-1 transition-transform inline-block">
+                                Выбрать эту коробку →
+                            </span>
+                        </button>
+
+                        <button id="btn-choose-both" class="group text-left p-6 rounded-2xl bg-slate-900/80 hover:bg-sky-500/10 border border-sky-500/40 hover:border-sky-400 transition-all cursor-pointer flex flex-col justify-between gap-4">
+                            <div>
+                                <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-400 mb-2">
+                                    <span>💵 + 🔒</span> Стратегия доминирования
+                                </div>
+                                <h3 class="text-lg font-bold text-white group-hover:text-sky-300 transition-colors">
+                                    Взять обе коробки
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                    Вы забираете $1,000 из открытой коробки и всё, что лежит в закрытой.
+                                </p>
+                            </div>
+                            <span class="text-sm font-bold text-sky-400 group-hover:translate-x-1 transition-transform inline-block">
+                                Забрать обе коробки →
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Состояние результата -->
+                <div id="exp-result-view" class="hidden fade-in space-y-6">
+                    <div class="text-center space-y-3">
+                        <p id="oracle-prediction-text" class="inline-block text-xs sm:text-sm font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl px-4 py-2">
+                            Оракул предсказал, что вы выберете только закрытую коробку.
+                        </p>
+                        <div class="text-xs text-slate-400 uppercase tracking-wider font-semibold pt-2">Ваш итоговый результат</div>
+                        <div id="result-amount" class="text-4xl sm:text-5xl font-black text-emerald-400">$1,000,000</div>
+                        <p id="result-explanation" class="text-sm text-slate-300 max-w-lg mx-auto leading-relaxed"></p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-700/60">
+                        <div class="bg-slate-900/70 rounded-2xl p-4 border border-slate-800 text-center">
+                            <span class="text-xs text-slate-400 block mb-1">Открытая коробка</span>
+                            <span id="box-a-reveal" class="text-lg font-bold text-white">$0 (не взята)</span>
+                        </div>
+                        <div class="bg-slate-900/70 rounded-2xl p-4 border border-slate-800 text-center">
+                            <span class="text-xs text-slate-400 block mb-1">Закрытая коробка</span>
+                            <span id="box-b-reveal" class="text-lg font-bold text-amber-400">$1,000,000</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                        <button id="btn-retry" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-sm transition-all cursor-pointer">
+                            ↻ Пройти ещё раз
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ 3: РАЗБОР ДВУХ ЛОГИК -->
+        <section id="logics" class="max-w-5xl mx-auto px-4 sm:px-6 py-12">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">В чём весь фокус парадокса</h2>
+                <p class="text-sm sm:text-base text-slate-300 mt-2">
+                    Весь фокус в том, что <b class="text-white">обе логики кажутся железными</b>, но они приводят к разным действиям:
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Логика 1 -->
+                <article class="glass-panel rounded-3xl p-6 sm:p-8 border-t-4 border-t-amber-400 flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold">
+                            Логика 1 • Ожидаемая полезность
+                        </div>
+                        <h3 class="text-xl font-extrabold text-white">«Беру только закрытую»</h3>
+                        <ul class="space-y-3 text-sm text-slate-300 leading-relaxed list-disc pl-5 marker:text-amber-400">
+                            <li>Предсказатель почти никогда не ошибается.</li>
+                            <li>Если я возьму только закрытую — он это предвидел и положил туда <b class="text-white">$1,000,000</b>.</li>
+                            <li>Если я пожадничаю и возьму обе — он это предвидел и оставил её пустой (я получу жалкую <b class="text-white">$1,000</b>).</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-sm text-amber-200">
+                        <b>Вывод:</b> очевидно выгоднее брать только закрытую!
+                    </div>
+                </article>
+
+                <!-- Логика 2 -->
+                <article class="glass-panel rounded-3xl p-6 sm:p-8 border-t-4 border-t-sky-400 flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 text-xs font-bold">
+                            Логика 2 • Принцип доминирования
+                        </div>
+                        <h3 class="text-xl font-extrabold text-white">«Беру обе коробки»</h3>
+                        <ul class="space-y-3 text-sm text-slate-300 leading-relaxed list-disc pl-5 marker:text-sky-400">
+                            <li>Предсказание уже сделано в прошлом. Деньги в закрытой коробке либо уже лежат там, либо нет — моё решение сейчас физически не может поменять прошлое.</li>
+                            <li>Если там миллион: возьму одну — получу $1,000,000; возьму обе — получу <b class="text-white">$1,001,000</b>.</li>
+                            <li>Если там пусто: возьму одну — получу $0; возьму обе — получу <b class="text-white">$1,000</b>.</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/20 text-sm text-sky-200">
+                        <b>Вывод:</b> в любом раскладе выгоднее брать обе!
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ 4: МАТРИЦА ИСХОДОВ -->
+        <section id="matrix" class="max-w-5xl mx-auto px-4 sm:px-6 py-12 pb-20">
+            <div class="glass-panel rounded-3xl p-6 sm:p-10">
+                <h2 class="text-2xl font-extrabold text-white mb-2">Матрица исходов</h2>
+                <p class="text-sm text-slate-400 mb-6">
+                    Сравнение всех четырёх теоретических комбинаций между вашим выбором и прогнозом Оракула:
+                </p>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-slate-400 text-xs uppercase tracking-wider">
+                                <th class="py-3 px-4">Ваш выбор</th>
+                                <th class="py-3 px-4">Предсказал «Одну» ($1M внутри)</th>
+                                <th class="py-3 px-4">Предсказал «Обе» ($0 внутри)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/80">
+                            <tr class="hover:bg-slate-800/30 transition-colors">
+                                <td class="py-4 px-4 font-bold text-amber-300">Только закрытая</td>
+                                <td class="py-4 px-4 font-bold text-emerald-400">$1,000,000 <span class="block text-[11px] font-normal text-slate-400">Оракул прав</span></td>
+                                <td class="py-4 px-4 font-bold text-slate-300">$0 <span class="block text-[11px] font-normal text-slate-500">Оракул ошибся</span></td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/30 transition-colors">
+                                <td class="py-4 px-4 font-bold text-sky-300">Обе коробки</td>
+                                <td class="py-4 px-4 font-bold text-emerald-300">$1,001,000 <span class="block text-[11px] font-normal text-slate-500">Оракул ошибся</span></td>
+                                <td class="py-4 px-4 font-bold text-white">$1,000 <span class="block text-[11px] font-normal text-slate-400">Оракул прав</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Подвал сайта -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/60">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <span>Парадокс Ньюкома • Интерактивный обзор мысленного эксперимента</span>
+            <span>Создано для изучения теории решений</span>
+        </div>
+    </footer>
+
+    <script>
+        const choiceView = document.getElementById('exp-choice-view');
+        const resultView = document.getElementById('exp-result-view');
+        const predictionText = document.getElementById('oracle-prediction-text');
+        const resultAmount = document.getElementById('result-amount');
+        const resultExplanation = document.getElementById('result-explanation');
+        const boxAReveal = document.getElementById('box-a-reveal');
+        const boxBReveal = document.getElementById('box-b-reveal');
+
+        function handleChoice(choice) {
+            choiceView.classList.add('hidden');
+            resultView.classList.remove('hidden');
+
+            if (choice === 'one') {
+                predictionText.textContent = 'Оракул предсказал, что вы выберете только закрытую коробку.';
+                resultAmount.textContent = '$1,000,000';
+                resultAmount.className = 'text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-400 to-emerald-400';
+                resultExplanation.textContent = 'Поскольку Оракул заранее предсказал ваш выбор одной коробки, он оставил в закрытой коробке миллион долларов.';
+                boxAReveal.textContent = '$0 (оставлена)';
+                boxBReveal.textContent = '$1,000,000';
+                boxBReveal.className = 'text-lg font-bold text-amber-400';
+            } else {
+                predictionText.textContent = 'Оракул предсказал, что вы выберете обе коробки.';
+                resultAmount.textContent = '$1,000';
+                resultAmount.className = 'text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-400';
+                resultExplanation.textContent = 'Поскольку Оракул заранее предсказал, что вы возьмёте обе коробки, закрытая коробка оказалась пустой ($0). Вы забрали только $1,000 из открытой.';
+                boxAReveal.textContent = '$1,000 (взята)';
+                boxBReveal.textContent = '$0 (пустая)';
+                boxBReveal.className = 'text-lg font-bold text-slate-400';
+            }
+        }
+
+        document.getElementById('btn-choose-one').addEventListener('click', () => handleChoice('one'));
+        document.getElementById('btn-choose-both').addEventListener('click', () => handleChoice('both'));
+
+        document.getElementById('btn-retry').addEventListener('click', () => {
+            resultView.classList.add('hidden');
+            choiceView.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
